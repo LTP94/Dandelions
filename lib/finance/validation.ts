@@ -22,7 +22,7 @@ export const transactionFormSchema = z
       .string()
       .min(1, "La descripción es obligatoria")
       .max(160, "Máximo 160 caracteres"),
-    amount: z.coerce
+    amount: z
       .number({ error: "Ingrese un monto válido" })
       .positive("El monto debe ser mayor a 0"),
     status: transactionStatusEnum,
@@ -57,5 +57,4 @@ export const transactionFormSchema = z
     }
   });
 
-export type TransactionFormValues = z.input<typeof transactionFormSchema>;
-export type TransactionFormOutput = z.output<typeof transactionFormSchema>;
+export type TransactionFormValues = z.infer<typeof transactionFormSchema>;

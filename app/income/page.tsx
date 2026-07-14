@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ArrowUpCircle, Clock, Hash, Receipt } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { GlobalFilters } from "@/components/filters/global-filters";
+import { RegisterTransactionButton } from "@/components/transactions/register-transaction-button";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { BreakdownList } from "@/components/shared/breakdown-list";
@@ -53,6 +54,13 @@ export default function IncomePage() {
     <PageShell
       title="Ingresos"
       description="Ingresos por marca, local y servicio del periodo seleccionado."
+      actions={
+        <RegisterTransactionButton
+          createType="income"
+          lockType
+          label="Registrar ingreso"
+        />
+      }
     >
       <GlobalFilters hideType />
 

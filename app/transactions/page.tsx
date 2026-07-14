@@ -3,6 +3,7 @@
 import { PageShell } from "@/components/layout/page-shell";
 import { GlobalFilters } from "@/components/filters/global-filters";
 import { TransactionsSection } from "@/components/transactions/transactions-section";
+import { RegisterTransactionButton } from "@/components/transactions/register-transaction-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useFinanceData } from "@/lib/finance/use-finance-data";
 
@@ -13,6 +14,7 @@ export default function TransactionsPage() {
     <PageShell
       title="Movimientos financieros"
       description="Todos los ingresos y egresos del negocio. Filtre, busque, ordene y exporte a CSV."
+      actions={<RegisterTransactionButton />}
     >
       <GlobalFilters />
       {!hydrated ? (

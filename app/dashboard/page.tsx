@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { GlobalFilters } from "@/components/filters/global-filters";
+import { RegisterTransactionButton } from "@/components/transactions/register-transaction-button";
 import { ExecutiveSummary } from "@/components/dashboard/executive-summary";
 import { DemoGuide } from "@/components/demo/demo-guide";
 import { BeforeAfter } from "@/components/demo/before-after";
@@ -80,6 +81,7 @@ export default function DashboardPage() {
     <PageShell
       title="Estado financiero del periodo"
       description="Vista gerencial centralizada de ingresos, egresos, utilidad y rentabilidad por marca, local y fecha."
+      actions={<RegisterTransactionButton />}
     >
       <GlobalFilters />
 

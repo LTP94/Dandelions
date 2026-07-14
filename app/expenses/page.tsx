@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { ArrowDownCircle, Clock, Hash, Receipt } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { GlobalFilters } from "@/components/filters/global-filters";
+import { RegisterTransactionButton } from "@/components/transactions/register-transaction-button";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { SectionCard } from "@/components/shared/section-card";
 import { BreakdownList } from "@/components/shared/breakdown-list";
@@ -53,6 +54,13 @@ export default function ExpensesPage() {
     <PageShell
       title="Egresos"
       description="Gastos por categoría, marca, local y centro de costo del periodo."
+      actions={
+        <RegisterTransactionButton
+          createType="expense"
+          lockType
+          label="Registrar egreso"
+        />
+      }
     >
       <GlobalFilters hideType />
 
