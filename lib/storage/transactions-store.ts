@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { FinancialTransaction } from "@/lib/finance/types";
@@ -76,13 +76,9 @@ export const useTransactionsStore = create<TransactionsState>()(
  * data rendering (skeletons before) and avoid SSR/CSR hydration mismatch.
  */
 export function useStoreHydrated(): boolean {
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => {
-    const unsub = useTransactionsStore.persist.onFinishHydration(() =>
-      setHydrated(true),
-    );
-    setHydrated(useTransactionsStore.persist.hasHydrated());
-    return unsub;
-  }, []);
-  return hydrated;
+  return useSyncExternalStore(
+    (onChange) => useTransactionsStore.persist.onFinishHydration(onChange),
+    () => useTransactionsStore.persist.hasHydrated(),
+    () => false,
+  );
 }
