@@ -133,7 +133,7 @@ const BRAND_PROFILES: BrandProfile[] = [
     id: "b-children",
     incomeBase: 7200,
     growth: 0.09,
-    entries: [3, 4],
+    entries: [3, 3],
     ticket: [140, 360],
     feeRatio: 0.32,
     locationWeights: { "l-quito-norte": 0.34, "l-cumbaya": 0.36, "l-chillos": 0.1, "l-online": 0.2 },
@@ -143,7 +143,7 @@ const BRAND_PROFILES: BrandProfile[] = [
     id: "b-women",
     incomeBase: 6000,
     growth: 0.035,
-    entries: [3, 4],
+    entries: [3, 3],
     ticket: [120, 300],
     feeRatio: 0.38,
     locationWeights: { "l-quito-norte": 0.31, "l-cumbaya": 0.34, "l-chillos": 0.15, "l-online": 0.2 },
@@ -153,7 +153,7 @@ const BRAND_PROFILES: BrandProfile[] = [
     id: "b-men",
     incomeBase: 4400,
     growth: 0.02,
-    entries: [2, 3],
+    entries: [2, 2],
     ticket: [110, 280],
     feeRatio: 0.42,
     locationWeights: { "l-quito-norte": 0.4, "l-cumbaya": 0.25, "l-chillos": 0.15, "l-online": 0.2 },
@@ -163,7 +163,7 @@ const BRAND_PROFILES: BrandProfile[] = [
     id: "b-family",
     incomeBase: 3000,
     growth: -0.01,
-    entries: [2, 3],
+    entries: [2, 2],
     ticket: [150, 320],
     feeRatio: 0.66, // margen delgado → marca a revisar
     locationWeights: { "l-quito-norte": 0.3, "l-cumbaya": 0.42, "l-chillos": 0.2, "l-online": 0.08 },
@@ -185,9 +185,9 @@ const BRAND_PROFILES: BrandProfile[] = [
 // Coste relativo por local (Online más barato → mejor margen; Cumbayá más caro)
 const LOCATION_COST_FACTOR: Record<string, number> = {
   "l-quito-norte": 1.0,
-  "l-cumbaya": 1.12,
+  "l-cumbaya": 1.22,
   "l-chillos": 1.05,
-  "l-online": 0.78,
+  "l-online": 0.76,
 };
 
 const PAYMENT_METHODS: PaymentMethod[] = ["cash", "transfer", "card", "other"];
@@ -230,9 +230,16 @@ export function generateMockTransactions(
     return Object.keys(weights)[0];
   };
 
+  const refMonthKey = `${reference.getFullYear()}-${String(
+    reference.getMonth() + 1,
+  ).padStart(2, "0")}`;
+  const refDay = reference.getDate();
+
   const dayInMonth = (month: string): string => {
     const [y, m] = month.split("-").map(Number);
-    const day = randInt(1, 27);
+    // Current month: don't generate future-dated movements.
+    const maxDay = month === refMonthKey ? Math.max(1, Math.min(27, refDay)) : 27;
+    const day = randInt(1, maxDay);
     return `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   };
 
@@ -261,7 +268,14 @@ export function generateMockTransactions(
   months.forEach((month, monthIdx) => {
     // ---- Ingresos (+ honorarios ligados por local) ----
     for (const profile of BRAND_PROFILES) {
-      if (profile.sporadic && chance(0.4)) continue; // convenios: no todos los meses
+      // Convenios: no todos los meses, pero siempre en el mes en curso (para
+      // que el mes más reciente refleje bien el crecimiento del negocio).
+      if (
+        profile.sporadic &&
+        !isCurrentMonth(month, monthIdx) &&
+        chance(0.4)
+      )
+        continue;
 
       const growthFactor = Math.pow(1 + profile.growth, monthIdx);
       const monthlyTarget = profile.incomeBase * growthFactor;
@@ -283,9 +297,11 @@ export function generateMockTransactions(
         const date = dayInMonth(month);
 
         // Estados: mayormente pagado; mes actual con algunos pendientes; pocos cancelados
+        // Uniform low rates so the current month isn't systematically
+        // depressed vs the previous one (pending would otherwise only hit it).
         let status: TransactionStatus = "paid";
-        if (isCurrentMonth(month, monthIdx) && chance(0.28)) status = "pending";
-        else if (chance(0.05)) status = "cancelled";
+        if (chance(0.07)) status = "pending";
+        else if (chance(0.04)) status = "cancelled";
 
         const external = chance(0.18)
           ? ("accounting_system" as const)

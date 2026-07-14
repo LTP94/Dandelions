@@ -4,6 +4,6 @@ import type { TargetConfig } from "./calculations";
 // No pretenden ser un módulo de presupuestos; sólo dan contexto ejecutivo.
 export const monthlyTargets: TargetConfig = {
   incomeGoal: 22000,
-  expenseLimit: 16000,
+  expenseLimit: 17500,
   marginGoal: 0.3,
 };
