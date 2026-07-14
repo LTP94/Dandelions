@@ -11,8 +11,8 @@
     "test:watch": "vitest",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
-    "setup:first-admin": "tsx scripts/setup-first-admin.ts",
-    "seed:demo": "tsx scripts/seed-demo.ts"
+    "setup:first-admin": "tsx --env-file=.env.local scripts/setup-first-admin.ts",
+    "seed:demo": "tsx --env-file=.env.local scripts/seed-demo.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
