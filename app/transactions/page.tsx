@@ -1,18 +1,25 @@
+"use client";
+
 import { PageShell } from "@/components/layout/page-shell";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ReceiptText } from "lucide-react";
+import { GlobalFilters } from "@/components/filters/global-filters";
+import { TransactionsSection } from "@/components/transactions/transactions-section";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useFinanceData } from "@/lib/finance/use-finance-data";
 
 export default function TransactionsPage() {
+  const { hydrated, filtered } = useFinanceData();
+
   return (
     <PageShell
       title="Movimientos financieros"
-      description="Todos los ingresos y egresos del negocio, filtrables y exportables."
+      description="Todos los ingresos y egresos del negocio. Filtre, busque, ordene y exporte a CSV."
     >
-      <EmptyState
-        icon={ReceiptText}
-        title="Tabla de movimientos en construcción"
-        description="Se habilitará en el bloque de tabla de movimientos."
-      />
+      <GlobalFilters />
+      {!hydrated ? (
+        <Skeleton className="h-96 w-full rounded-xl" />
+      ) : (
+        <TransactionsSection data={filtered} />
+      )}
     </PageShell>
   );
 }
