@@ -2,7 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sparkles } from "lucide-react";
+import {
+  ArrowDownCircle,
+  ArrowUpCircle,
+  FileBarChart,
+  Files,
+  FileText,
+  LayoutDashboard,
+  MapPin,
+  ReceiptText,
+  Settings,
+  Sparkles,
+  Tags,
+  Upload,
+  type LucideIcon,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -15,9 +29,32 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { navGroups } from "@/lib/navigation";
+import { UserMenu } from "@/components/layout/user-menu";
+import type { NavGroup, NavIconName } from "@/lib/navigation";
 
-export function AppSidebar() {
+const navIcons: Record<NavIconName, LucideIcon> = {
+  dashboard: LayoutDashboard,
+  income: ArrowUpCircle,
+  expense: ArrowDownCircle,
+  transactions: ReceiptText,
+  invoices: FileText,
+  brands: Tags,
+  locations: MapPin,
+  reports: FileBarChart,
+  settings: Settings,
+  upload: Upload,
+  files: Files,
+};
+
+export function AppSidebar({
+  groups,
+  orgName,
+  user,
+}: {
+  groups: NavGroup[];
+  orgName: string;
+  user: { name: string; email: string; role: string };
+}) {
   const pathname = usePathname();
 
   return (
@@ -28,8 +65,8 @@ export function AppSidebar() {
             <Sparkles className="size-5" />
           </div>
           <div className="grid gap-0.5 leading-tight">
-            <span className="text-sm font-semibold text-sidebar-foreground">
-              Dandelions
+            <span className="truncate text-sm font-semibold text-sidebar-foreground">
+              {orgName}
             </span>
             <span className="text-xs text-sidebar-foreground/60">
               Panel gerencial
@@ -39,12 +76,13 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {navGroups.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.label}>
             <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
+                  const Icon = navIcons[item.icon];
                   const active =
                     pathname === item.href ||
                     pathname.startsWith(`${item.href}/`);
@@ -56,7 +94,7 @@ export function AppSidebar() {
                         tooltip={item.description}
                       >
                         <Link href={item.href}>
-                          <item.icon />
+                          <Icon />
                           <span>{item.title}</span>
                         </Link>
                       </SidebarMenuButton>
@@ -70,12 +108,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border/60">
-        <div className="rounded-md bg-sidebar-accent/60 px-3 py-2.5 text-xs text-sidebar-foreground/70">
-          <p className="font-medium text-sidebar-foreground">Modo demostración</p>
-          <p className="mt-0.5 leading-snug">
-            Datos simulados listos para futura integración contable.
-          </p>
-        </div>
+        <UserMenu name={user.name} email={user.email} role={user.role} />
       </SidebarFooter>
     </Sidebar>
   );

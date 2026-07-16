@@ -1,19 +1,20 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  LayoutDashboard,
-  ArrowUpCircle,
-  ArrowDownCircle,
-  Tags,
-  MapPin,
-  ReceiptText,
-  FileBarChart,
-  Settings,
-} from "lucide-react";
+export type NavIconName =
+  | "dashboard"
+  | "income"
+  | "expense"
+  | "transactions"
+  | "invoices"
+  | "brands"
+  | "locations"
+  | "reports"
+  | "settings"
+  | "upload"
+  | "files";
 
 export type NavItem = {
   title: string;
   href: string;
-  icon: LucideIcon;
+  icon: NavIconName;
   description?: string;
 };
 
@@ -22,14 +23,14 @@ export type NavGroup = {
   items: NavItem[];
 };
 
-export const navGroups: NavGroup[] = [
+export const adminNavGroups: NavGroup[] = [
   {
     label: "General",
     items: [
       {
         title: "Dashboard",
         href: "/dashboard",
-        icon: LayoutDashboard,
+        icon: "dashboard",
         description: "Estado financiero del periodo",
       },
     ],
@@ -40,20 +41,26 @@ export const navGroups: NavGroup[] = [
       {
         title: "Ingresos",
         href: "/income",
-        icon: ArrowUpCircle,
+        icon: "income",
         description: "Ingresos por marca, local y servicio",
       },
       {
         title: "Egresos",
         href: "/expenses",
-        icon: ArrowDownCircle,
+        icon: "expense",
         description: "Gastos por categoría, marca y local",
       },
       {
         title: "Movimientos",
         href: "/transactions",
-        icon: ReceiptText,
+        icon: "transactions",
         description: "Todos los movimientos financieros",
+      },
+      {
+        title: "Facturas",
+        href: "/invoices",
+        icon: "invoices",
+        description: "Facturas cargadas por los centros",
       },
     ],
   },
@@ -63,13 +70,13 @@ export const navGroups: NavGroup[] = [
       {
         title: "Por marca",
         href: "/profitability/brands",
-        icon: Tags,
+        icon: "brands",
         description: "¿Qué marca es más rentable?",
       },
       {
         title: "Por local",
         href: "/profitability/locations",
-        icon: MapPin,
+        icon: "locations",
         description: "¿Qué sede o canal funciona mejor?",
       },
     ],
@@ -80,20 +87,42 @@ export const navGroups: NavGroup[] = [
       {
         title: "Reportes",
         href: "/reports",
-        icon: FileBarChart,
+        icon: "reports",
         description: "Vista ejecutiva para dirección",
       },
       {
         title: "Configuración",
         href: "/settings",
-        icon: Settings,
-        description: "Marcas, locales y próximas integraciones",
+        icon: "settings",
+        description: "Organización, catálogos, usuarios",
       },
     ],
   },
 ];
 
-export const allNavItems: NavItem[] = navGroups.flatMap((g) => g.items);
+export const portalNavGroups: NavGroup[] = [
+  {
+    label: "Facturas",
+    items: [
+      {
+        title: "Cargar factura",
+        href: "/cargar-factura",
+        icon: "upload",
+        description: "Registra una factura de tu centro",
+      },
+      {
+        title: "Mis facturas",
+        href: "/mis-facturas",
+        icon: "files",
+        description: "Historial de tus cargas",
+      },
+    ],
+  },
+];
+
+const allNavItems: NavItem[] = [...adminNavGroups, ...portalNavGroups].flatMap(
+  (g) => g.items,
+);
 
 /** Resolve the best-matching nav item for a pathname (longest prefix wins). */
 export function findNavItem(pathname: string): NavItem | undefined {

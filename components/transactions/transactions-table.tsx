@@ -43,12 +43,6 @@ import { TransactionTypeBadge } from "@/components/transactions/transaction-type
 import { TransactionStatusBadge } from "@/components/transactions/transaction-status-badge";
 import { OriginBadge } from "@/components/transactions/origin-badge";
 import { formatCurrency, formatDateShort } from "@/lib/finance/formatters";
-import {
-  brandById,
-  costCenterById,
-  locationById,
-} from "@/lib/finance/mock-data";
-import { paymentLabels } from "@/lib/finance/labels";
 import { downloadTransactionsCsv } from "@/lib/finance/csv";
 import type { FinancialTransaction } from "@/lib/finance/types";
 import { cn } from "@/lib/utils";
@@ -122,7 +116,7 @@ export function TransactionsTable({
       {
         id: "brand",
         header: "Marca",
-        accessorFn: (t) => brandById.get(t.brandId)?.name ?? t.brandId,
+        accessorFn: (t) => t.brandName ?? t.brandId,
         cell: ({ getValue }) => (
           <span className="whitespace-nowrap">{String(getValue())}</span>
         ),
@@ -130,7 +124,7 @@ export function TransactionsTable({
       {
         id: "location",
         header: "Local",
-        accessorFn: (t) => locationById.get(t.locationId)?.name ?? t.locationId,
+        accessorFn: (t) => t.locationName ?? t.locationId,
         cell: ({ getValue }) => (
           <span className="whitespace-nowrap">{String(getValue())}</span>
         ),
@@ -139,7 +133,7 @@ export function TransactionsTable({
         id: "costCenter",
         header: "Centro de costo",
         accessorFn: (t) =>
-          t.costCenterId ? (costCenterById.get(t.costCenterId)?.name ?? "—") : "—",
+          t.costCenterName ?? "—",
         cell: ({ getValue }) => (
           <span className="whitespace-nowrap text-muted-foreground">
             {String(getValue())}
@@ -193,7 +187,7 @@ export function TransactionsTable({
       {
         id: "payment",
         header: "Método",
-        accessorFn: (t) => (t.paymentMethod ? paymentLabels[t.paymentMethod] : "—"),
+        accessorFn: (t) => t.paymentMethod ?? "—",
         cell: ({ getValue }) => (
           <span className="whitespace-nowrap text-muted-foreground">
             {String(getValue())}

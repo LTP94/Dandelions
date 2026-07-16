@@ -12,7 +12,7 @@ import {
   buildDefaults,
   TransactionForm,
 } from "@/components/transactions/transaction-form";
-import { useTransactionsStore } from "@/lib/storage/transactions-store";
+import { saveTransaction } from "@/lib/actions/transactions";
 import type { TransactionFormValues } from "@/lib/finance/validation";
 import type { FinancialTransaction, TransactionType } from "@/lib/finance/types";
 
@@ -29,8 +29,6 @@ export function TransactionFormDialog({
   createType?: TransactionType;
   lockType?: boolean;
 }) {
-  const add = useTransactionsStore((s) => s.add);
-  const update = useTransactionsStore((s) => s.update);
   const isEdit = transaction !== null;
 
   const title = isEdit
@@ -41,7 +39,7 @@ export function TransactionFormDialog({
         : "Registrar egreso"
       : "Registrar movimiento";
 
-  function handleSubmit(values: TransactionFormValues) {
+  async function handleSubmit(values: TransactionFormValues) {
     // Clear the type-specific fields that don't apply to the chosen type.
     const cleaned: TransactionFormValues = {
       ...values,
@@ -51,18 +49,15 @@ export function TransactionFormDialog({
       reference: values.type === "income" ? values.reference : undefined,
     };
 
-    if (isEdit && transaction) {
-      update(transaction.id, cleaned);
-      toast.success("Movimiento actualizado", {
-        description: "El dashboard fue actualizado con este movimiento.",
-      });
-    } else {
-      add(cleaned);
-      toast.success(
-        values.type === "income" ? "Ingreso registrado" : "Egreso registrado",
-        { description: "El dashboard fue actualizado con este movimiento." },
-      );
+    const result = await saveTransaction({
+      ...cleaned,
+      id: isEdit ? transaction?.id : undefined,
+    });
+    if (!result.ok) {
+      toast.error("No se pudo guardar", { description: result.message });
+      return;
     }
+    toast.success(result.message, { description: "Los reportes ya reflejan el cambio." });
     onOpenChange(false);
   }
 
@@ -72,7 +67,7 @@ export function TransactionFormDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Los cambios se guardan localmente en modo demostración.
+            Los cambios se guardan en la base de datos de tu organización.
           </DialogDescription>
         </DialogHeader>
         {open ? (

@@ -718,6 +718,24 @@ export type Database = {
         }
         Returns: string
       }
+      review_invoice: {
+        Args: {
+          p_invoice_id: string
+          p_notes?: string
+          p_status: Database["public"]["Enums"]["invoice_status"]
+        }
+        Returns: undefined
+      }
+      resubmit_invoice: {
+        Args: {
+          p_amount: number
+          p_date: string
+          p_document_number: string
+          p_invoice_id: string
+          p_provider: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       accounting_status: "not_synced" | "synced" | "needs_review"
@@ -920,4 +938,3 @@ export const Constants = {
     },
   },
 } as const
-

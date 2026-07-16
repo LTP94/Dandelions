@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { CalendarClock } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -26,10 +25,6 @@ export function AppHeader() {
         ) : null}
       </div>
       <div className="flex items-center gap-2">
-        <div className="hidden items-center gap-1.5 rounded-full border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground lg:flex">
-          <CalendarClock className="size-3.5" />
-          <span>Datos demo · listos para integración contable</span>
-        </div>
         <ThemeToggle />
       </div>
     </header>

@@ -1,0 +1,6 @@
+import { PageShell } from "@/components/layout/page-shell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { clearDemoData, resetDemoData, seedDemoData } from "@/lib/actions/demo";
+export default function Page() { return <PageShell title="Datos demo" description="Los registros demo están marcados y se gestionan sin tocar datos reales."><div className="grid gap-4 md:grid-cols-2"><Card><CardHeader><CardTitle>Cargar demostración</CardTitle><CardDescription>Crea catálogos demo y 12 movimientos deterministas.</CardDescription></CardHeader><CardContent><form action={seedDemoData}><Button type="submit">Cargar datos demo</Button></form></CardContent></Card><Card><CardHeader><CardTitle>Limpiar o resetear</CardTitle><CardDescription>Escribe BORRAR. Solo se eliminan filas con is_demo=true.</CardDescription></CardHeader><CardContent><form className="space-y-3"><Input name="confirmation" placeholder="BORRAR" /><div className="flex gap-2"><Button formAction={clearDemoData} variant="destructive">Borrar demo</Button><Button formAction={resetDemoData} variant="outline">Resetear demo</Button></div></form></CardContent></Card></div></PageShell>; }

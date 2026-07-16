@@ -1,32 +1,31 @@
-// Currency: USD (Ecuador). Locale: es-EC → "$1.234,56".
-
 const LOCALE = "es-EC";
+let activeCurrency = "USD";
+let activeTimezone = "America/Guayaquil";
 
-const currencyFmt = new Intl.NumberFormat(LOCALE, {
-  style: "currency",
-  currency: "USD",
-  currencyDisplay: "narrowSymbol",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+export function configureFinanceFormatting(currency: string, timezone: string) {
+  activeCurrency = currency || "USD";
+  activeTimezone = timezone || "America/Guayaquil";
+}
 
-const currencyCompactFmt = new Intl.NumberFormat(LOCALE, {
-  style: "currency",
-  currency: "USD",
-  currencyDisplay: "narrowSymbol",
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
+function currencyFormatter(compact = false) {
+  return new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency: activeCurrency,
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: compact ? 0 : 2,
+    maximumFractionDigits: compact ? 0 : 2,
+  });
+}
 
 const numberFmt = new Intl.NumberFormat(LOCALE);
 
 export function formatCurrency(value: number): string {
-  return currencyFmt.format(Number.isFinite(value) ? value : 0);
+  return currencyFormatter().format(Number.isFinite(value) ? value : 0);
 }
 
 /** Whole-dollar currency, for axes and dense KPI displays. */
 export function formatCurrencyCompact(value: number): string {
-  return currencyCompactFmt.format(Number.isFinite(value) ? value : 0);
+  return currencyFormatter(true).format(Number.isFinite(value) ? value : 0);
 }
 
 /** Abbreviated currency for chart axes: $1,2 K / $18 K. */
@@ -36,7 +35,7 @@ export function formatCurrencyAbbrev(value: number): string {
     return `$${numberFmt.format(Math.round((value / 1_000_000) * 10) / 10)} M`;
   if (abs >= 1_000)
     return `$${numberFmt.format(Math.round((value / 1_000) * 10) / 10)} K`;
-  return currencyCompactFmt.format(value);
+  return currencyFormatter(true).format(value);
 }
 
 export function formatNumber(value: number): string {
@@ -65,28 +64,17 @@ export function formatSignedPercent(value: number, fractionDigits = 0): string {
 function parseISODate(iso: string): Date {
   // Interpret as local date to avoid TZ drift on yyyy-mm-dd strings.
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1, 12));
 }
-
-const dateFmt = new Intl.DateTimeFormat(LOCALE, {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-});
-
-const dateShortFmt = new Intl.DateTimeFormat(LOCALE, {
-  day: "2-digit",
-  month: "short",
-});
 
 export function formatDate(iso: string): string {
   if (!iso) return "—";
-  return dateFmt.format(parseISODate(iso));
+  return new Intl.DateTimeFormat(LOCALE, { day: "2-digit", month: "short", year: "numeric", timeZone: activeTimezone }).format(parseISODate(iso));
 }
 
 export function formatDateShort(iso: string): string {
   if (!iso) return "—";
-  return dateShortFmt.format(parseISODate(iso));
+  return new Intl.DateTimeFormat(LOCALE, { day: "2-digit", month: "short", timeZone: activeTimezone }).format(parseISODate(iso));
 }
 
 const monthLabelFmt = new Intl.DateTimeFormat(LOCALE, {

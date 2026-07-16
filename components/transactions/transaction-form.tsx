@@ -21,14 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  brands,
-  costCenters,
-  expenseCategories,
-  incomeCategories,
-  locations,
-} from "@/lib/finance/mock-data";
-import { paymentMethodOptions, statusOptions } from "@/lib/finance/labels";
+import { statusOptions } from "@/lib/finance/labels";
+import { useFinanceConfig } from "@/lib/finance/use-finance-data";
 import {
   type TransactionFormValues,
   transactionFormSchema,
@@ -82,8 +76,9 @@ export function TransactionForm({
   });
 
   const type = form.watch("type");
+  const { brands, locations, costCenters, categories: allCategories, paymentMethods } = useFinanceConfig();
   const isIncome = type === "income";
-  const categories = isIncome ? incomeCategories : expenseCategories;
+  const categories = allCategories.filter((item) => item.type === type);
 
   const microcopy = isIncome
     ? "Registre un ingreso manual para simular cómo se alimentarían los reportes financieros."
@@ -221,8 +216,8 @@ export function TransactionForm({
                   </FormControl>
                   <SelectContent>
                     {categories.map((c) => (
-                      <SelectItem key={c} value={c}>
-                        {c}
+                      <SelectItem key={c.id} value={c.name}>
+                        {c.name}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -273,9 +268,9 @@ export function TransactionForm({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {paymentMethodOptions.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>
-                          {o.label}
+                      {paymentMethods.map((o) => (
+                        <SelectItem key={o.id} value={o.name}>
+                          {o.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

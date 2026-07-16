@@ -6,21 +6,23 @@ export type BrandSegment =
   | "men"
   | "children"
   | "family"
-  | "corporate";
+  | "corporate"
+  | "online"
+  | "other";
 
 export type Brand = {
   id: string;
   name: string;
   segment: BrandSegment;
-  description?: string;
+  description?: string | null;
   status: "active" | "inactive";
 };
 
 export type Location = {
   id: string;
   name: string;
-  type: "physical" | "online" | "hybrid";
-  city: string;
+  type: "physical" | "online" | "hybrid" | "administrative";
+  city: string | null;
   status: "active" | "inactive";
 };
 
@@ -30,7 +32,9 @@ export type CostCenterType =
   | "admin"
   | "clinical"
   | "technology"
-  | "facilities";
+  | "facilities"
+  | "taxes"
+  | "other";
 
 export type CostCenter = {
   id: string;
@@ -41,10 +45,14 @@ export type CostCenter = {
 
 export type TransactionType = "income" | "expense";
 export type TransactionStatus = "paid" | "pending" | "cancelled";
-export type PaymentMethod = "cash" | "transfer" | "card" | "other";
+export type PaymentMethod = string;
 
 // Future accounting-integration fields (modelled + surfaced in UI, not wired to a real system).
-export type ExternalSystem = "manual" | "accounting_system" | "csv_import";
+export type ExternalSystem =
+  | "manual"
+  | "invoice_upload"
+  | "accounting_system"
+  | "csv_import";
 export type DocumentType = "invoice" | "receipt" | "adjustment" | "other";
 export type AccountingStatus = "not_synced" | "synced" | "needs_review";
 
@@ -59,12 +67,17 @@ export type FinancialTransaction = {
   description: string;
   amount: number;
   paymentMethod?: PaymentMethod;
+  paymentMethodId?: string;
   status: TransactionStatus;
   reference?: string;
   provider?: string;
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  brandName?: string;
+  locationName?: string;
+  costCenterName?: string;
+  invoiceStatus?: "draft" | "submitted" | "approved" | "rejected";
 
   // Future accounting integration (optional)
   externalSystem?: ExternalSystem;

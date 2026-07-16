@@ -1,0 +1,2 @@
+-- Intentionally empty. Production and local reset start without fake data.
+-- Run `npm run setup:first-admin` and optionally `npm run seed:demo` explicitly.

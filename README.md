@@ -1,51 +1,29 @@
-# Dandelions — Panel Gerencial Financiero (MVP)
+# Dandelions — MVP financiero
 
-Front-end premium y funcional para que un centro psicológico multi-marca visualice y
-controle **ingresos, egresos, utilidad y rentabilidad** por **marca, local, centro de costo
-y fecha**. Convierte los datos que hoy se registran como facturas en una **capa gerencial**
-para tomar decisiones, preparada para integrarse después con el sistema contable.
+MVP multi-tenant construido con Next.js 16 y Supabase: autenticación real, roles, RLS, configuración editable, usuarios por centro, carga privada de facturas, movimientos financieros, aprobación, datos demo y auditoría.
 
-> Esta versión es una demostración con **datos simulados** y persistencia local. No maneja
-> información clínica ni datos sensibles de pacientes.
-
-## Qué incluye
-
-- **Dashboard ejecutivo**: resumen ejecutivo con conclusiones en lenguaje gerencial, KPIs con
-  comparación mensual, cumplimiento de metas, ingresos vs egresos, evolución de la utilidad,
-  rankings de marca y local con salud financiera, distribución de gastos y movimientos recientes.
-- **Ingresos / Egresos**: totales, desgloses por marca, local y categoría, y tabla detallada.
-- **Rentabilidad por marca y por local**: tablas y gráficos de ingresos vs egresos.
-- **Movimientos**: tabla completa con búsqueda, orden, filtros, edición, eliminación,
-  detalle y **exportación CSV**.
-- **Reportes**: vista para dirección con recomendación del periodo e integración contable futura.
-- **Registro manual** de ingresos y egresos (React Hook Form + Zod) con recálculo inmediato.
-- **Filtros globales** por fecha, marca, local, centro de costo, categoría, tipo y estado,
-  persistidos en la URL (enlaces compartibles).
-- Diseño **responsive** (desktop / tablet / mobile) y **modo claro/oscuro**.
-
-## Stack
-
-Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Recharts · TanStack Table ·
-React Hook Form · Zod · Zustand (+persist/localStorage) · nuqs · Vitest.
-
-## Desarrollo
+## Inicio local
 
 ```bash
+supabase start
+cp .env.example .env.local
 npm install
-npm run dev      # http://localhost:3000
-npm run test     # pruebas unitarias de la lógica financiera
-npm run build    # build de producción
+npm run db:reset
+npm run setup:first-admin
+npm run setup:invoice-uploader # opcional: usuario local para cargar facturas
+npm run dev
 ```
 
-## Arquitectura
+Variables y ejemplos están en `.env.example`. La app inicia sin datos falsos; el onboarding vive en `/settings/setup`. Los datos demo son opcionales y siempre llevan `is_demo=true`.
 
-- `lib/finance/` — dominio: `types`, `mock-data`, `calculations`, `filters`, `formatters`,
-  `insights`, `validation`, `csv` (lógica pura y testeable, separada del UI).
-- `lib/storage/` — store Zustand con persistencia local a prueba de fallos y seed demo.
-- `components/` — layout, dashboard, filtros, transacciones, reportes y componentes comerciales.
-- `app/` — rutas (dashboard, ingresos, egresos, rentabilidad, movimientos, reportes, configuración).
+## Validación
 
-## Camino previsto (no implementado)
+```bash
+npm test
+npm run lint
+npm run build
+```
 
-Backend y autenticación · integración con el sistema contable (importación y conciliación) ·
-CRM administrativo de clientes. La arquitectura queda preparada para crecer hacia estas fases.
+Consulta [el runbook](docs/DEPLOY.md) y [el checklist de seguridad](docs/RLS-CHECKLIST.md) antes de desplegar.
+
+No almacena información clínica ni datos de pacientes. OCR, integración contable real, nómina, inventario y conciliación bancaria quedan fuera del alcance del MVP.

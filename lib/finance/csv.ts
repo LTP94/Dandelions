@@ -1,5 +1,4 @@
-import { brandById, costCenterById, locationById } from "./mock-data";
-import type { FinancialTransaction, PaymentMethod, TransactionStatus, TransactionType } from "./types";
+import type { FinancialTransaction, TransactionStatus, TransactionType } from "./types";
 
 const TYPE_LABEL: Record<TransactionType, string> = {
   income: "Ingreso",
@@ -10,13 +9,6 @@ const STATUS_LABEL: Record<TransactionStatus, string> = {
   paid: "Pagado",
   pending: "Pendiente",
   cancelled: "Anulado",
-};
-
-const PAYMENT_LABEL: Record<PaymentMethod, string> = {
-  cash: "Efectivo",
-  transfer: "Transferencia",
-  card: "Tarjeta",
-  other: "Otro",
 };
 
 const HEADERS = [
@@ -47,14 +39,14 @@ export function transactionsToCsv(transactions: FinancialTransaction[]): string 
   const rows = transactions.map((t) => [
     t.date,
     TYPE_LABEL[t.type],
-    brandById.get(t.brandId)?.name ?? t.brandId,
-    locationById.get(t.locationId)?.name ?? t.locationId,
-    t.costCenterId ? (costCenterById.get(t.costCenterId)?.name ?? t.costCenterId) : "",
+    t.brandName ?? t.brandId,
+    t.locationName ?? t.locationId,
+    t.costCenterName ?? t.costCenterId ?? "",
     t.category,
     t.description,
     t.amount.toFixed(2),
     STATUS_LABEL[t.status],
-    t.paymentMethod ? PAYMENT_LABEL[t.paymentMethod] : "",
+    t.paymentMethod ?? "",
     t.reference ?? "",
     t.provider ?? "",
     t.notes ?? "",

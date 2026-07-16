@@ -7,7 +7,7 @@ import { TransactionDetailDialog } from "@/components/transactions/transaction-d
 import { DeleteTransactionDialog } from "@/components/transactions/delete-transaction-dialog";
 import { TransactionFormDialog } from "@/components/transactions/transaction-form-dialog";
 import { useFinanceFilters } from "@/lib/finance/use-finance-filters";
-import { useTransactionsStore } from "@/lib/storage/transactions-store";
+import { cancelTransaction } from "@/lib/actions/transactions";
 import type { FinancialTransaction } from "@/lib/finance/types";
 
 /**
@@ -20,7 +20,6 @@ export function TransactionsSection({
   data: FinancialTransaction[];
 }) {
   const { filters, setFilters } = useFinanceFilters();
-  const remove = useTransactionsStore((s) => s.remove);
 
   const [detail, setDetail] = useState<FinancialTransaction | null>(null);
   const [editing, setEditing] = useState<FinancialTransaction | null>(null);
@@ -52,12 +51,11 @@ export function TransactionsSection({
         transaction={toDelete}
         open={toDelete !== null}
         onOpenChange={(open) => !open && setToDelete(null)}
-        onConfirm={() => {
+        onConfirm={async () => {
           if (toDelete) {
-            remove(toDelete.id);
-            toast.success("Movimiento eliminado", {
-              description: "Puede restaurar los datos demo desde Configuración.",
-            });
+            const result = await cancelTransaction(toDelete.id);
+            if (result.ok) toast.success(result.message);
+            else toast.error("No se pudo anular", { description: result.message });
           }
           setToDelete(null);
         }}

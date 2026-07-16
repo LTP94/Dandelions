@@ -8,12 +8,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatCurrency, formatDate } from "@/lib/finance/formatters";
-import {
-  brandById,
-  costCenterById,
-  locationById,
-} from "@/lib/finance/mock-data";
-import { paymentLabels } from "@/lib/finance/labels";
 import type { FinancialTransaction } from "@/lib/finance/types";
 import { TransactionTypeBadge } from "@/components/transactions/transaction-type-badge";
 import { TransactionStatusBadge } from "@/components/transactions/transaction-status-badge";
@@ -62,15 +56,15 @@ export function TransactionDetailDialog({
             <Row label="Fecha" value={formatDate(t.date)} />
             <Row label="Descripción" value={t.description} />
             <Row label="Categoría" value={t.category} />
-            <Row label="Marca" value={brandById.get(t.brandId)?.name} />
-            <Row label="Local" value={locationById.get(t.locationId)?.name} />
+            <Row label="Marca" value={t.brandName} />
+            <Row label="Local" value={t.locationName} />
             <Row
               label="Centro de costo"
-              value={t.costCenterId ? costCenterById.get(t.costCenterId)?.name : undefined}
+              value={t.costCenterName}
             />
             <Row
               label="Método de pago"
-              value={t.paymentMethod ? paymentLabels[t.paymentMethod] : undefined}
+              value={t.paymentMethod}
             />
             <Row label="Proveedor" value={t.provider} />
             <Row label="Referencia" value={t.reference} />

@@ -2,18 +2,12 @@
 
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { brands, costCenters, incomeCategories, expenseCategories, locations } from "@/lib/finance/mock-data";
 import { statusLabels, typeLabels } from "@/lib/finance/labels";
 import { useFinanceFilters } from "@/lib/finance/use-finance-filters";
+import { useFinanceConfig } from "@/lib/finance/use-finance-data";
 import { DateRangeFilter } from "@/components/filters/date-range-filter";
 import { FilterSelect } from "@/components/filters/filter-select";
 
-const brandOptions = brands.map((b) => ({ value: b.id, label: b.name }));
-const locationOptions = locations.map((l) => ({ value: l.id, label: l.name }));
-const costCenterOptions = costCenters.map((c) => ({ value: c.id, label: c.name }));
-const categoryOptions = [...new Set([...incomeCategories, ...expenseCategories])]
-  .sort((a, b) => a.localeCompare(b, "es"))
-  .map((c) => ({ value: c, label: c }));
 const typeOptions = (Object.entries(typeLabels) as [string, string][]).map(
   ([value, label]) => ({ value, label }),
 );
@@ -26,6 +20,11 @@ export function GlobalFilters({
 }: {
   hideType?: boolean;
 }) {
+  const { brands, locations, costCenters, categories } = useFinanceConfig();
+  const brandOptions = brands.map((item) => ({ value: item.id, label: item.name }));
+  const locationOptions = locations.map((item) => ({ value: item.id, label: item.name }));
+  const costCenterOptions = costCenters.map((item) => ({ value: item.id, label: item.name }));
+  const categoryOptions = categories.map((item) => ({ value: item.name, label: item.name }));
   const { filters, setFilters, clearAll, isActive } = useFinanceFilters();
 
   return (

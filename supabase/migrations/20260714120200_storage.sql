@@ -35,13 +35,10 @@ create policy invoices_insert on storage.objects for insert to authenticated
     )
   );
 
--- Borrado: admin o dueño de la carpeta (para cleanup en fallos).
+-- Borrado: solo ADMIN. El cleanup posterior a un fallo usa el cliente server-only.
 create policy invoices_delete on storage.objects for delete to authenticated
   using (
     bucket_id = 'invoices'
     and (storage.foldername(name))[1] = public.auth_org_id()::text
-    and (
-      public.auth_role() = 'ADMIN'
-      or (storage.foldername(name))[3] = public.auth_profile_id()::text
-    )
+    and public.auth_role() = 'ADMIN'
   );

@@ -43,6 +43,7 @@ export const healthShortLabels: Record<FinancialHealth, string> = {
 
 export const externalSystemLabels: Record<ExternalSystem, string> = {
   manual: "Manual",
+  invoice_upload: "Factura",
   accounting_system: "Contabilidad",
   csv_import: "Importado CSV",
 };

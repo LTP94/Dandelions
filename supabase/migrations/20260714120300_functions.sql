@@ -39,6 +39,22 @@ begin
   end if;
   v_org := v_profile.organization_id;
 
+  if v_profile.role not in ('ADMIN', 'INVOICE_UPLOADER') then
+    raise exception 'Rol sin permiso para cargar facturas';
+  end if;
+  if p_amount is null or p_amount <= 0 then
+    raise exception 'Monto inválido';
+  end if;
+  if p_file_path is null or p_file_path not like
+     v_org::text || '/' || p_location_id::text || '/' || v_profile.id::text || '/%' then
+    raise exception 'Ruta de archivo inválida';
+  end if;
+  if not exists (
+    select 1 from storage.objects where bucket_id = 'invoices' and name = p_file_path
+  ) then
+    raise exception 'El archivo no existe en Storage';
+  end if;
+
   if v_profile.role = 'INVOICE_UPLOADER'
      and not exists (
        select 1 from user_locations ul
@@ -47,17 +63,27 @@ begin
     raise exception 'Sin permiso para el centro seleccionado';
   end if;
 
-  if not exists (select 1 from brands where id = p_brand_id and organization_id = v_org) then
+  if not exists (select 1 from brands where id = p_brand_id and organization_id = v_org and status = 'active') then
     raise exception 'Marca inválida';
   end if;
-  if not exists (select 1 from locations where id = p_location_id and organization_id = v_org) then
+  if not exists (select 1 from locations where id = p_location_id and organization_id = v_org and status = 'active') then
     raise exception 'Centro inválido';
   end if;
-  if not exists (select 1 from categories where id = p_category_id and organization_id = v_org and type = p_type) then
+  if not exists (select 1 from categories where id = p_category_id and organization_id = v_org and type::text = p_type::text and status = 'active') then
     raise exception 'Categoría inválida';
   end if;
   if p_type = 'expense' and p_cost_center_id is null then
     raise exception 'Centro de costo obligatorio para egresos';
+  end if;
+  if p_cost_center_id is not null and not exists (
+    select 1 from cost_centers where id = p_cost_center_id and organization_id = v_org and status = 'active'
+  ) then
+    raise exception 'Centro de costo inválido';
+  end if;
+  if p_payment_method_id is not null and not exists (
+    select 1 from payment_methods where id = p_payment_method_id and organization_id = v_org and status = 'active'
+  ) then
+    raise exception 'Método de pago inválido';
   end if;
 
   insert into financial_transactions (

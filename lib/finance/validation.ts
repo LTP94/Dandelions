@@ -2,7 +2,6 @@ import { z } from "zod";
 
 export const transactionTypeEnum = z.enum(["income", "expense"]);
 export const transactionStatusEnum = z.enum(["paid", "pending", "cancelled"]);
-export const paymentMethodEnum = z.enum(["cash", "transfer", "card", "other"]);
 
 const isoDate = z
   .string()
@@ -26,7 +25,7 @@ export const transactionFormSchema = z
       .number({ error: "Ingrese un monto válido" })
       .positive("El monto debe ser mayor a 0"),
     status: transactionStatusEnum,
-    paymentMethod: paymentMethodEnum.optional(),
+    paymentMethod: z.string().min(1).optional(),
     provider: z.string().max(120).optional(),
     reference: z.string().max(60).optional(),
     notes: z.string().max(280).optional(),

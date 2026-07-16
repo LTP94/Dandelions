@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { formatCurrency, formatDateShort } from "@/lib/finance/formatters";
-import { brandById, locationById } from "@/lib/finance/mock-data";
 import type { FinancialTransaction } from "@/lib/finance/types";
 import { TransactionStatusBadge } from "@/components/transactions/transaction-status-badge";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -36,8 +35,7 @@ export function RecentTransactions({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{t.description}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {brandById.get(t.brandId)?.name ?? "—"} ·{" "}
-                {locationById.get(t.locationId)?.name ?? "—"}
+                {t.brandName ?? "—"} · {t.locationName ?? "—"}
               </p>
             </div>
             <TransactionStatusBadge status={t.status} className="hidden sm:inline-flex" />
